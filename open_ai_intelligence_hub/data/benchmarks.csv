@@ -1,0 +1,3 @@
+id,benchmark,harness,instances,metric,score,score_note,source_ids,suite
+swe-bench-full,SWE-bench,,2294,resolved-task fraction,,Catalog metadata only; there is no model score on this row.,"[""swe""]",Full
+swe-bench-verified-bash-only,SWE-bench,mini-SWE-agent,500,resolved-task fraction,,"Scores from different agents, configurations or suites are not pooled.","[""swe"",""mini-swe""]",Verified / Bash Only

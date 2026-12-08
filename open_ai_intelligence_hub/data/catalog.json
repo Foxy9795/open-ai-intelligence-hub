@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "snapshot_date": "2026-12-08",
+  "sources": [
+    {
+      "id": "oa-price",
+      "title": "OpenAI API pricing",
+      "url": "https://developers.openai.com/api/docs/pricing",
+      "kind": "provider pricing",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "oa-astra",
+      "title": "GPT-6.2 Astra model and pricing bands",
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "kind": "provider model card",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "oa-sol",
+      "title": "GPT-6.2 Sol model and pricing bands",
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "kind": "provider model card",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "oa-api",
+      "title": "OpenAI Responses API",
+      "url": "https://developers.openai.com/api/reference/resources/responses/methods/create",
+      "kind": "API reference",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "abc-price",
+      "title": "Claude pricing",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "kind": "provider pricing",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "abc-model",
+      "title": "Claude models overview",
+      "url": "https://platform.claude.com/docs/en/models/overview",
+      "kind": "provider model card",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "abc-api",
+      "title": "Claude Messages API",
+      "url": "https://platform.claude.com/docs/en/api/messages/create",
+      "kind": "API reference",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "g-price",
+      "title": "Gemini pricing",
+      "url": "https://aistudio.google.com/docs/pricing#gemini-3.1-pro-preview",
+      "kind": "provider pricing",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "g-model",
+      "title": "Gemini 3.1 Pro Preview details",
+      "url": "https://aistudio.google.com/docs/models/gemini-3.1-pro-preview",
+      "kind": "provider model card",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "g-api",
+      "title": "Gemini generateContent API",
+      "url": "https://ai.google.dev/api/generate-content",
+      "kind": "API reference",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "swe",
+      "title": "SWE-bench first-party benchmark site",
+      "url": "https://www.swebench.com/",
+      "kind": "benchmark primary",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "harness",
+      "title": "EleutherAI evaluation harness",
+      "url": "https://github.com/EleutherAI/lm-evaluation-harness",
+      "kind": "upstream source",
+      "checked": "2026-12-08"
+    },
+    {
+      "id": "mini-swe",
+      "title": "mini-SWE-agent upstream",
+      "url": "https://github.com/SWE-agent/mini-swe-agent",
+      "kind": "upstream source",
+      "checked": "2026-12-08"
+    }
+  ],
+  "models": [
+    {
+      "id": "gpt-6.2-astra",
+      "provider": "openai",
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "separate_input_limit": false,
+      "source_ids": [
+        "oa-astra"
+      ]
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "provider": "openai",
+      "context_tokens": 1050000,
+      "max_output_tokens": 128000,
+      "separate_input_limit": false,
+      "source_ids": [
+        "oa-sol"
+      ]
+    },
+    {
+      "id": "claude-fable-5-2",
+      "provider": "anthropic",
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "separate_input_limit": false,
+      "source_ids": [
+        "abc-model"
+      ]
+    },
+    {
+      "id": "claude-opus-5-5",
+      "provider": "anthropic",
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "separate_input_limit": false,
+      "source_ids": [
+        "abc-model"
+      ]
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "provider": "anthropic",
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "separate_input_limit": false,
+      "source_ids": [
+        "abc-model"
+      ]
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "provider": "anthropic",
+      "context_tokens": 1000000,
+      "max_output_tokens": 128000,
+      "separate_input_limit": false,
+      "source_ids": [
+        "abc-model"
+      ]
+    },
+    {
+      "id": "gemini-3.1-pro-preview",
+      "provider": "google",
+      "context_tokens": 1048576,
+      "max_output_tokens": 65536,
+      "separate_input_limit": true,
+      "source_ids": [
+        "g-model"
+      ]
+    }
+  ],
+  "rates": [
+    {
+      "id": "gpt-6.2-astra/standard-short",
+      "model_id": "gpt-6.2-astra",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 0,
+      "max_input_tokens": 272000,
+      "input": "8.00",
+      "output": "40.00",
+      "cached_input": "0.40",
+      "source_ids": [
+        "oa-price",
+        "oa-astra"
+      ],
+      "note": ""
+    },
+    {
+      "id": "gpt-6.2-astra/standard-long",
+      "model_id": "gpt-6.2-astra",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 272001,
+      "max_input_tokens": 1050000,
+      "input": "16.00",
+      "output": "60.00",
+      "cached_input": "0.80",
+      "source_ids": [
+        "oa-astra"
+      ],
+      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request."
+    },
+    {
+      "id": "gpt-6.2-sol/standard-short",
+      "model_id": "gpt-6.2-sol",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 0,
+      "max_input_tokens": 272000,
+      "input": "2.00",
+      "output": "10.00",
+      "cached_input": "0.10",
+      "source_ids": [
+        "oa-price",
+        "oa-sol"
+      ],
+      "note": ""
+    },
+    {
+      "id": "gpt-6.2-sol/standard-long",
+      "model_id": "gpt-6.2-sol",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 272001,
+      "max_input_tokens": 1050000,
+      "input": "4.00",
+      "output": "15.00",
+      "cached_input": "0.20",
+      "source_ids": [
+        "oa-sol"
+      ],
+      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request."
+    },
+    {
+      "id": "claude-fable-5-2/standard",
+      "model_id": "claude-fable-5-2",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 0,
+      "max_input_tokens": 1000000,
+      "input": "8.00",
+      "output": "40.00",
+      "cached_input": "0.20",
+      "source_ids": [
+        "abc-price",
+        "abc-model"
+      ],
+      "note": ""
+    },
+    {
+      "id": "claude-opus-5-5/standard",
+      "model_id": "claude-opus-5-5",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 0,
+      "max_input_tokens": 1000000,
+      "input": "4.00",
+      "output": "20.00",
+      "cached_input": "0.20",
+      "source_ids": [
+        "abc-price",
+        "abc-model"
+      ],
+      "note": ""
+    },
+    {
+      "id": "claude-sonnet-5-5/standard",
+      "model_id": "claude-sonnet-5-5",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 0,
+      "max_input_tokens": 1000000,
+      "input": "2.00",
+      "output": "10.00",
+      "cached_input": "0.10",
+      "source_ids": [
+        "abc-price",
+        "abc-model"
+      ],
+      "note": ""
+    },
+    {
+      "id": "claude-haiku-5-5/standard-short",
+      "model_id": "claude-haiku-5-5",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 0,
+      "max_input_tokens": 100000,
+      "input": "0.10",
+      "output": "0.50",
+      "cached_input": "0.01",
+      "source_ids": [
+        "abc-price",
+        "abc-model"
+      ],
+      "note": ""
+    },
+    {
+      "id": "claude-haiku-5-5/standard-long",
+      "model_id": "claude-haiku-5-5",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 100001,
+      "max_input_tokens": 1000000,
+      "input": "0.50",
+      "output": "2.50",
+      "cached_input": "0.05",
+      "source_ids": [
+        "abc-price",
+        "abc-model"
+      ],
+      "note": ""
+    },
+    {
+      "id": "gemini-3.1-pro-preview/standard-short",
+      "model_id": "gemini-3.1-pro-preview",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 0,
+      "max_input_tokens": 200000,
+      "input": "2.00",
+      "output": "12.00",
+      "cached_input": "0.20",
+      "source_ids": [
+        "g-price",
+        "g-model"
+      ],
+      "note": "Output rate includes thinking tokens."
+    },
+    {
+      "id": "gemini-3.1-pro-preview/standard-long",
+      "model_id": "gemini-3.1-pro-preview",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 200001,
+      "max_input_tokens": 1048576,
+      "input": "4.00",
+      "output": "18.00",
+      "cached_input": "0.40",
+      "source_ids": [
+        "g-price",
+        "g-model"
+      ],
+      "note": "Output rate includes thinking tokens."
+    }
+  ],
+  "apis": [
+    {
+      "id": "openai-responses",
+      "provider": "openai",
+      "operation": "POST /v1/responses",
+      "source_ids": [
+        "oa-api"
+      ]
+    },
+    {
+      "id": "anthropic-messages",
+      "provider": "anthropic",
+      "operation": "POST /v1/messages",
+      "source_ids": [
+        "abc-api"
+      ]
+    },
+    {
+      "id": "google-generate-content",
+      "provider": "google",
+      "operation": "POST /v1beta/models/{model}:generateContent",
+      "source_ids": [
+        "g-api"
+      ]
+    }
+  ],
+  "benchmarks": [
+    {
+      "id": "swe-bench-full",
+      "benchmark": "SWE-bench",
+      "suite": "Full",
+      "instances": 2294,
+      "metric": "resolved-task fraction",
+      "score": null,
+      "score_note": "Catalog metadata only; there is no model score on this row.",
+      "source_ids": [
+        "swe"
+      ]
+    },
+    {
+      "id": "swe-bench-verified-bash-only",
+      "benchmark": "SWE-bench",
+      "suite": "Verified / Bash Only",
+      "instances": 500,
+      "harness": "mini-SWE-agent",
+      "metric": "resolved-task fraction",
+      "score": null,
+      "score_note": "Scores from different agents, configurations or suites are not pooled.",
+      "source_ids": [
+        "swe",
+        "mini-swe"
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "id": "lm-evaluation-harness",
+      "name": "LM Evaluation Harness",
+      "purpose": "Run language model evaluation tasks with a common framework.",
+      "source_ids": [
+        "harness"
+      ]
+    },
+    {
+      "id": "mini-swe-agent",
+      "name": "mini-SWE-agent",
+      "purpose": "Run an open-source software engineering agent and reproduce supported benchmark runs.",
+      "source_ids": [
+        "mini-swe"
+      ]
+    }
+  ]
+}

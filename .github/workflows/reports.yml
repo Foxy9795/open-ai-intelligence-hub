@@ -1,0 +1,48 @@
+name: Render reviewed research and impact reports
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 7 * * *'
+    - cron: '45 7 * * 1'
+    - cron: '55 7 1 * *'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install .
+      - name: Render reports using approved data only
+        env:
+          REPOSITORY: ${{ github.repository }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          mkdir -p output
+          catalog=open_ai_intelligence_hub/data/catalog.json
+          previous="$(git log --format=%H -- "$catalog" | sed -n '2p')"
+          baseline=()
+          if [ -n "$previous" ]; then
+            git show "$previous:$catalog" > /tmp/previous-hub-snapshot.json
+            baseline=(--baseline /tmp/previous-hub-snapshot.json)
+          fi
+          if [[ -z "$SCHEDULE" || "$SCHEDULE" == '15 7 * * *' ]]; then
+            oaih report daily "${baseline[@]}" --output output/daily.md
+          fi
+          if [[ -z "$SCHEDULE" || "$SCHEDULE" == '45 7 * * 1' ]]; then
+            oaih report weekly "${baseline[@]}" --output output/weekly.md
+          fi
+          if [[ "$SCHEDULE" == '55 7 1 * *' ]]; then
+            previous_month="$(date -u -d "$(date -u +%Y-%m-01) - 1 day" +%Y-%m)"
+            oaih impact --repo "$REPOSITORY" --month "$previous_month" --format markdown --output output/impact.md
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-reports
+          path: output
+          if-no-files-found: error

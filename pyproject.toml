@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-ai-intelligence-hub"
+version = "0.1.0"
+description = "Source-linked, dated AI catalog and reproducible cost estimates"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+oaih = "open_ai_intelligence_hub.cli:main"
+
+[tool.setuptools]
+packages = ["open_ai_intelligence_hub"]
+
+[tool.setuptools.package-data]
+open_ai_intelligence_hub = ["data/*.json", "data/*.csv"]

@@ -1,0 +1,3 @@
+id,name,purpose,source_ids
+lm-evaluation-harness,LM Evaluation Harness,Run language model evaluation tasks with a common framework.,"[""harness""]"
+mini-swe-agent,mini-SWE-agent,Run an open-source software engineering agent and reproduce supported benchmark runs.,"[""mini-swe""]"

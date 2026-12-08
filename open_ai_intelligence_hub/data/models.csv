@@ -1,0 +1,8 @@
+id,context_tokens,max_output_tokens,provider,separate_input_limit,source_ids
+gpt-6.2-astra,1050000,128000,openai,False,"[""oa-astra""]"
+gpt-6.2-sol,1050000,128000,openai,False,"[""oa-sol""]"
+claude-fable-5-2,1000000,128000,anthropic,False,"[""abc-model""]"
+claude-opus-5-5,1000000,128000,anthropic,False,"[""abc-model""]"
+claude-sonnet-5-5,1000000,128000,anthropic,False,"[""abc-model""]"
+claude-haiku-5-5,1000000,128000,anthropic,False,"[""abc-model""]"
+gemini-3.1-pro-preview,1048576,65536,google,True,"[""g-model""]"

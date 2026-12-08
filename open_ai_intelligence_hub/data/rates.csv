@@ -1,0 +1,12 @@
+id,cached_input,currency,input,max_input_tokens,min_input_tokens,model_id,note,output,source_ids,tier,unit
+gpt-6.2-astra/standard-short,0.40,USD,8.00,272000,0,gpt-6.2-astra,,40.00,"[""oa-price"",""oa-astra""]",standard,USD_per_1M_tokens
+gpt-6.2-astra/standard-long,0.80,USD,16.00,1050000,272001,gpt-6.2-astra,Long rates calculated from documented standard-rate multipliers and apply to the entire request.,60.00,"[""oa-astra""]",standard,USD_per_1M_tokens
+gpt-6.2-sol/standard-short,0.10,USD,2.00,272000,0,gpt-6.2-sol,,10.00,"[""oa-price"",""oa-sol""]",standard,USD_per_1M_tokens
+gpt-6.2-sol/standard-long,0.20,USD,4.00,1050000,272001,gpt-6.2-sol,Long rates calculated from documented standard-rate multipliers and apply to the entire request.,15.00,"[""oa-sol""]",standard,USD_per_1M_tokens
+claude-fable-5-2/standard,0.20,USD,8.00,1000000,0,claude-fable-5-2,,40.00,"[""abc-price"",""abc-model""]",standard,USD_per_1M_tokens
+claude-opus-5-5/standard,0.20,USD,4.00,1000000,0,claude-opus-5-5,,20.00,"[""abc-price"",""abc-model""]",standard,USD_per_1M_tokens
+claude-sonnet-5-5/standard,0.10,USD,2.00,1000000,0,claude-sonnet-5-5,,10.00,"[""abc-price"",""abc-model""]",standard,USD_per_1M_tokens
+claude-haiku-5-5/standard-short,0.01,USD,0.10,100000,0,claude-haiku-5-5,,0.50,"[""abc-price"",""abc-model""]",standard,USD_per_1M_tokens
+claude-haiku-5-5/standard-long,0.05,USD,0.50,1000000,100001,claude-haiku-5-5,,2.50,"[""abc-price"",""abc-model""]",standard,USD_per_1M_tokens
+gemini-3.1-pro-preview/standard-short,0.20,USD,2.00,200000,0,gemini-3.1-pro-preview,Output rate includes thinking tokens.,12.00,"[""g-price"",""g-model""]",standard,USD_per_1M_tokens
+gemini-3.1-pro-preview/standard-long,0.40,USD,4.00,1048576,200001,gemini-3.1-pro-preview,Output rate includes thinking tokens.,18.00,"[""g-price"",""g-model""]",standard,USD_per_1M_tokens

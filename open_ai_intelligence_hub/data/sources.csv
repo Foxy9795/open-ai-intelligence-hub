@@ -1,0 +1,14 @@
+id,checked,kind,title,url
+oa-price,2026-12-08,provider pricing,OpenAI API pricing,https://developers.openai.com/api/docs/pricing
+oa-astra,2026-12-08,provider model card,GPT-6.2 Astra model and pricing bands,https://developers.openai.com/api/docs/models/gpt-6.2-astra
+oa-sol,2026-12-08,provider model card,GPT-6.2 Sol model and pricing bands,https://developers.openai.com/api/docs/models/gpt-6.2-sol
+oa-api,2026-12-08,API reference,OpenAI Responses API,https://developers.openai.com/api/reference/resources/responses/methods/create
+abc-price,2026-12-08,provider pricing,Claude pricing,https://platform.claude.com/docs/en/about-claude/pricing
+abc-model,2026-12-08,provider model card,Claude models overview,https://platform.claude.com/docs/en/models/overview
+abc-api,2026-12-08,API reference,Claude Messages API,https://platform.claude.com/docs/en/api/messages/create
+g-price,2026-12-08,provider pricing,Gemini pricing,https://aistudio.google.com/docs/pricing#gemini-3.1-pro-preview
+g-model,2026-12-08,provider model card,Gemini 3.1 Pro Preview details,https://aistudio.google.com/docs/models/gemini-3.1-pro-preview
+g-api,2026-12-08,API reference,Gemini generateContent API,https://ai.google.dev/api/generate-content
+swe,2026-12-08,benchmark primary,SWE-bench first-party benchmark site,https://www.swebench.com/
+harness,2026-12-08,upstream source,EleutherAI evaluation harness,https://github.com/EleutherAI/lm-evaluation-harness
+mini-swe,2026-12-08,upstream source,mini-SWE-agent upstream,https://github.com/SWE-agent/mini-swe-agent

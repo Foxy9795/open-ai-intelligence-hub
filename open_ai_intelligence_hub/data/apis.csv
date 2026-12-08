@@ -1,0 +1,4 @@
+id,operation,provider,source_ids
+openai-responses,POST /v1/responses,openai,"[""oa-api""]"
+anthropic-messages,POST /v1/messages,anthropic,"[""abc-api""]"
+google-generate-content,POST /v1beta/models/{model}:generateContent,google,"[""g-api""]"
