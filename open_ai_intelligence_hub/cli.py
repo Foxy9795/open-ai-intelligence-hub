@@ -8,6 +8,7 @@ from .catalog import SECTIONS, changes, csv_text, load_snapshot, quote
 from .impact import collect, impact_markdown
 from .report import research_markdown
 from .server import build_server
+from .usage import quote_usage
 
 
 def dump(data):
@@ -29,6 +30,11 @@ def main(argv=None):
     calc.add_argument("--output",type=int,required=True)
     calc.add_argument("--cached-input",type=int,default=0)
     calc.add_argument("--tier",default="standard")
+    usage_calc=sub.add_parser("quote-usage", help="quote a local provider usage JSON object")
+    usage_calc.add_argument("model")
+    usage_calc.add_argument("--provider",choices=("openai","anthropic"),required=True)
+    usage_calc.add_argument("--usage",type=Path,required=True)
+    usage_calc.add_argument("--tier",default="standard")
     serve=sub.add_parser("serve")
     serve.add_argument("--port",type=int,default=8765)
     report=sub.add_parser("report")
@@ -60,6 +66,9 @@ def main(argv=None):
                 output=dump(changes(load_snapshot(args.baseline),data))
             elif args.command=="quote":
                 output=dump(quote(data,args.model,args.input,args.output,args.cached_input,args.tier))
+            elif args.command=="quote-usage":
+                usage=json.loads(args.usage.read_text(encoding="utf-8"))
+                output=dump(quote_usage(data,args.provider,args.model,usage,args.tier))
             elif args.command=="serve":
                 with build_server(data,args.port) as server:
                     print(f"Listening on http://127.0.0.1:{server.server_port}",flush=True)

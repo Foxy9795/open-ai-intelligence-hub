@@ -41,3 +41,19 @@ No prior snapshot means “unknown change”, not “no change”. GitHub Action
 [Architecture](docs/architecture.md) · [Research plan](docs/research-plan.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 MIT for original code and docs. Catalog facts link to sources; upstream docs, trademarks and benchmark materials retain their own rights. No affiliate links, sponsored rankings or tracking.
+
+## Estimate cost from provider usage JSON
+
+Save only a completed request’s `usage` object, not its prompt or response. Then run:
+
+    oaih quote-usage gpt-6.2-sol --provider openai --usage usage.json
+    oaih quote-usage claude-sonnet-5-5 --provider anthropic --usage usage.json
+
+From Python, call `quote_usage(snapshot, provider, model_id, usage)`. For
+[OpenAI Responses](https://developers.openai.com/api/reference/resources/responses/methods/retrieve),
+input already includes the cached input. For [Claude Messages](https://platform.claude.com/docs/en/build-with-claude/prompt-caching),
+the usage object reports uncached input and cache reads separately; the adapter
+adds them before selecting the pricing band. Nonzero cache writes, unknown
+models and inconsistent counters are rejected. Supply the exact catalog model
+and tier; this is a text-token estimate, not invoice reconciliation. The
+command does not send data or require keys.
