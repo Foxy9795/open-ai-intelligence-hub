@@ -1,5 +1,5 @@
 import copy
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import subprocess
@@ -59,6 +59,54 @@ class CatalogTest(unittest.TestCase):
         d["rates"][1]["min_input_tokens"]=0
         with self.assertRaisesRegex(ValueError,"overlapping"):
             validate(d)
+
+    def test_rejects_missing_or_malformed_model_fields(self):
+        for field, value in (("provider", " "), ("context_tokens", True),
+                             ("context_tokens", 0), ("max_output_tokens", "128000"),
+                             ("max_output_tokens", -1), ("separate_input_limit", "false")):
+            with self.subTest(field=field, value=value):
+                d=copy.deepcopy(self.data)
+                d["models"][0][field]=value
+                with self.assertRaisesRegex(ValueError,field):
+                    validate(d)
+        for field in ("provider","context_tokens","max_output_tokens","separate_input_limit"):
+            with self.subTest(missing=field):
+                d=copy.deepcopy(self.data)
+                del d["models"][0][field]
+                with self.assertRaisesRegex(ValueError,field):
+                    validate(d)
+
+    def test_invalid_source_title_fails_before_report(self):
+        for value in (" ", None, 47):
+            with self.subTest(value=value):
+                d=copy.deepcopy(self.data)
+                d["sources"][0]["title"]=value
+                with self.assertRaisesRegex(ValueError,"title"):
+                    validate(d)
+        d=copy.deepcopy(self.data)
+        del d["sources"][0]["title"]
+        with self.assertRaisesRegex(ValueError,"title"):
+            validate(d)
+
+    def test_cli_and_server_reject_invalid_custom_snapshot(self):
+        d=copy.deepcopy(self.data)
+        model=next(row for row in d["models"] if row["id"]=="gpt-6.2-sol")
+        model["max_output_tokens"]="128000"
+        with tempfile.TemporaryDirectory() as tmp:
+            file=Path(tmp)/"invalid.json"
+            file.write_text(json.dumps(d),encoding="utf-8")
+            for command in (["validate"], ["serve","--port","0"]):
+                with self.subTest(command=command):
+                    p=subprocess.run([sys.executable,"-m","open_ai_intelligence_hub.cli",
+                                      "--snapshot",str(file),*command],
+                                     capture_output=True,text=True,check=False,timeout=5)
+                    self.assertEqual(p.returncode,2,p.stderr)
+                    self.assertEqual(p.stdout,"")
+                    self.assertIn("max_output_tokens",p.stderr)
+                    self.assertNotIn("Traceback",p.stderr)
+        with self.assertRaisesRegex(ValueError,"max_output_tokens"):
+            with build_server(d,0):
+                self.fail("server should reject the snapshot before binding")
 
     def test_provenance_required(self):
         d=copy.deepcopy(self.data)
@@ -138,6 +186,51 @@ class ImpactTest(unittest.TestCase):
         self.assertEqual((d["merged_pull_requests"],d["external_contributor_accounts"],d["release_asset_downloads_cumulative"]),(3,1,9))
         self.assertIn("partial month",impact_markdown(d))
         self.assertIsNone(d["dependent_repositories"])
+
+    def test_future_month_fails_before_github_requests(self):
+        calls = []
+
+        def fetch(path):
+            calls.append(path)
+            if "/repos/owner/project/" in path:
+                return []
+            return {"full_name":"owner/project","private":False}
+
+        # Local dates have already rolled over, but the GitHub reporting month
+        # has not begun in UTC.
+        ist = timezone(timedelta(hours=5, minutes=30))
+        for stamp in (datetime(2026,12,8,tzinfo=timezone.utc),
+                      datetime(2027,1,1,0,30,tzinfo=ist)):
+            with self.subTest(stamp=stamp):
+                with self.assertRaisesRegex(ValueError,"has not started"):
+                    collect("owner/project","2027-01",fetch,observed_at=stamp)
+                self.assertEqual(calls,[])
+
+    def test_utc_calendar_controls_partial_and_closed_labels(self):
+        def fetch(path):
+            if "/repos/owner/project/" in path:
+                return []
+            return {"full_name":"owner/project","private":False}
+
+        ist = timezone(timedelta(hours=5, minutes=30))
+        before = collect("owner/project","2026-12",fetch,
+                         observed_at=datetime(2027,1,1,0,30,tzinfo=ist))
+        self.assertTrue(before["is_partial_month"])
+        self.assertEqual(before["observed_at"],"2026-12-31T19:00:00+00:00")
+        exact = datetime(2027,1,1,5,30,tzinfo=ist)
+        self.assertFalse(collect("owner/project","2026-12",fetch,
+                                 observed_at=exact)["is_partial_month"])
+        started = collect("owner/project","2027-01",fetch,observed_at=exact)
+        self.assertTrue(started["is_partial_month"])
+        self.assertEqual(started["merged_pull_requests"],0)
+
+    def test_naive_observation_rejected(self):
+        def unexpected(path):
+            self.fail("invalid time must not call GitHub")
+
+        with self.assertRaisesRegex(ValueError,"timezone-aware"):
+            collect("owner/project","2027-01",unexpected,
+                    observed_at=datetime(2027,1,1))
 
     def test_no_fabricated_zeros_on_failure_or_cap(self):
         def get(path):

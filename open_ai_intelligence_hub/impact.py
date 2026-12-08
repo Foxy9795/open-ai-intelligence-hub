@@ -30,6 +30,13 @@ def collect(repo, month, fetch=github, page_cap=10, observed_at=None):
     if type(page_cap) is not int or not 1 <= page_cap <= 50:
         raise ValueError("page cap must be 1–50")
     start,end = month_bounds(month)
+    stamp = datetime.now(timezone.utc) if observed_at is None else observed_at
+    if not isinstance(stamp, datetime) or stamp.utcoffset() is None:
+        raise ValueError("observed_at must be a timezone-aware datetime")
+    stamp = stamp.astimezone(timezone.utc)
+    observed_date = stamp.date().isoformat()
+    if observed_date < start:
+        raise ValueError("requested reporting month has not started in UTC")
     base = "/repos/" + repo
     metadata = fetch(base)
     if metadata.get("private") is not False:
@@ -68,9 +75,8 @@ def collect(repo, month, fetch=github, page_cap=10, observed_at=None):
         {"name":a["name"],"count":a["download_count"],"url":a["url"]}
         for rel in releases if rel.get("draft") is False
         for a in rel["assets"]],"release asset counts")
-    stamp = observed_at or datetime.now(timezone.utc)
     return {"repo":metadata["full_name"],"month":month,"observed_at":stamp.isoformat(),
-            "is_partial_month":stamp.date().isoformat()<end,
+            "is_partial_month":observed_date<end,
             "stars":metadata.get("stargazers_count"),"forks":metadata.get("forks_count"),
             "merged_pull_requests":None if monthly is None else len(monthly),
             "external_contributor_accounts":None if external is None else len(external),

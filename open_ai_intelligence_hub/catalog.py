@@ -41,8 +41,28 @@ def _rate(value):
     return d
 
 
+def _required_text(row, field):
+    value = row.get(field)
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a nonempty string")
+    return value
+
+
+def _model_limits(model):
+    limits = []
+    for field in ("context_tokens", "max_output_tokens"):
+        value = _token_count(model.get(field), field)
+        if value == 0:
+            raise ValueError(f"{field} must be a positive integer")
+        limits.append(value)
+    separate = model.get("separate_input_limit")
+    if type(separate) is not bool:
+        raise ValueError("separate_input_limit must be a boolean")
+    return limits[0], limits[1], separate
+
+
 def validate(data):
-    if not isinstance(data, dict) or data.get("schema_version") != 1:
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
         raise ValueError("unsupported snapshot schema_version")
     try:
         snap_date = date.fromisoformat(data["snapshot_date"])
@@ -58,6 +78,7 @@ def validate(data):
                     raise ValueError(f"invalid or duplicate ID in {section}")
                 index[section][key] = row
         for row in data["sources"]:
+            _required_text(row, "title")
             u = urlsplit(row["url"])
             if u.scheme != "https" or not u.hostname or u.username or u.password:
                 raise ValueError("invalid HTTPS source URL")
@@ -68,6 +89,9 @@ def validate(data):
                 ids = row["source_ids"]
                 if not isinstance(ids, list) or not ids or not set(ids) <= index["sources"].keys():
                     raise ValueError(f"unresolvable source for {row['id']}")
+        for row in data["models"]:
+            _required_text(row, "provider")
+            _model_limits(row)
         bands = {}
         for row in data["rates"]:
             if row["model_id"] not in index["models"] or row["unit"] != "USD_per_1M_tokens":
@@ -104,8 +128,9 @@ def quote(snapshot, model_id, input_tokens, output_tokens, cached_input_tokens=0
     model = models.get(model_id)
     if model is None:
         raise ValueError(f"unknown model: {model_id}")
-    context_used = total_in if model.get("separate_input_limit") else total_in + out
-    if out > model["max_output_tokens"] or context_used > model["context_tokens"]:
+    context, max_output, separate = _model_limits(model)
+    context_used = total_in if separate else total_in + out
+    if out > max_output or context_used > context:
         raise ValueError("request exceeds catalog context or output limits")
     rate = next((r for r in snapshot["rates"] if r["model_id"] == model_id
                  and r["tier"] == tier and r["min_input_tokens"] <= total_in <= r["max_input_tokens"]), None)

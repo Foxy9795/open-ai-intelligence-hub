@@ -2,7 +2,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from urllib.parse import parse_qs, urlsplit
-from .catalog import SECTIONS, quote
+from .catalog import SECTIONS, quote, validate
 
 
 def handler_for(snapshot):
@@ -48,4 +48,5 @@ def handler_for(snapshot):
 
 
 def build_server(snapshot, port=8765):
+    validate(snapshot)
     return ThreadingHTTPServer(("127.0.0.1",port),handler_for(snapshot))
