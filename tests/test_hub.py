@@ -21,8 +21,33 @@ class CatalogTest(unittest.TestCase):
         self.data=load_snapshot()
 
     def test_seed_sections(self):
-        self.assertEqual(len(self.data["models"]),7)
-        self.assertEqual(len(self.data["rates"]),11)
+        self.assertEqual(len(self.data["models"]),8)
+        self.assertEqual(len(self.data["rates"]),12)
+
+    def test_carbon_standard_implicit_reads_and_synchronous_limits(self):
+        model = "gemini-4-carbon"
+        self.assertEqual(quote(self.data, model, 100_000, 2_000, 10_000)["estimated_usd"], "0.402")
+        self.assertEqual(quote(self.data, model, 983_040, 65_536)["estimated_usd"], "5.24288")
+        self.assertEqual(quote(self.data, model, 1_048_576, 0)["estimated_usd"], "4.194304")
+        for input_tokens, output_tokens in ((983_041, 65_536), (1, 65_537), (1_048_577, 0)):
+            with self.subTest(input_tokens=input_tokens, output_tokens=output_tokens):
+                with self.assertRaisesRegex(ValueError, "limits"):
+                    quote(self.data, model, input_tokens, output_tokens)
+        with self.assertRaisesRegex(ValueError, "subset"):
+            quote(self.data, model, 100, 0, 101)
+        for tier in ("free", "batch", "flex", "priority"):
+            with self.subTest(tier=tier):
+                with self.assertRaisesRegex(ValueError, "no verified rate"):
+                    quote(self.data, model, 100, 1, tier=tier)
+
+    def test_packaged_csv_matches_validated_catalog(self):
+        from open_ai_intelligence_hub.catalog import SECTIONS
+
+        data_dir = Path(__file__).resolve().parents[1] / "open_ai_intelligence_hub" / "data"
+        for section in SECTIONS:
+            with self.subTest(section=section):
+                self.assertEqual((data_dir / f"{section}.csv").read_text(encoding="utf-8"),
+                                 csv_text(self.data, section).replace("\r\n", "\n"))
 
     def test_exact_decimal_and_cached_subset(self):
         r=quote(self.data,"gpt-6.2-sol",50000,1000,10000)

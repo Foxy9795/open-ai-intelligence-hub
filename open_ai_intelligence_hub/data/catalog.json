@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot_date": "2026-12-08",
+  "snapshot_date": "2026-12-09",
   "sources": [
     {
       "id": "oa-price",
@@ -92,6 +92,20 @@
       "url": "https://github.com/SWE-agent/mini-swe-agent",
       "kind": "upstream source",
       "checked": "2026-12-08"
+    },
+    {
+      "id": "g-carbon-price",
+      "title": "Gemini Developer API pricing: Gemini 4 Carbon",
+      "url": "https://aistudio.google.com/docs/pricing#gemini-4-carbon",
+      "kind": "provider pricing",
+      "checked": "2026-12-09"
+    },
+    {
+      "id": "g-carbon-model",
+      "title": "Gemini 4 Carbon model details",
+      "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+      "kind": "provider model card",
+      "checked": "2026-12-09"
     }
   ],
   "models": [
@@ -163,6 +177,16 @@
       "separate_input_limit": true,
       "source_ids": [
         "g-model"
+      ]
+    },
+    {
+      "id": "gemini-4-carbon",
+      "provider": "google",
+      "context_tokens": 1048576,
+      "max_output_tokens": 65536,
+      "separate_input_limit": false,
+      "source_ids": [
+        "g-carbon-model"
       ]
     }
   ],
@@ -351,6 +375,23 @@
         "g-model"
       ],
       "note": "Output rate includes thinking tokens."
+    },
+    {
+      "id": "gemini-4-carbon/standard",
+      "model_id": "gemini-4-carbon",
+      "tier": "standard",
+      "currency": "USD",
+      "unit": "USD_per_1M_tokens",
+      "min_input_tokens": 0,
+      "max_input_tokens": 1048576,
+      "input": "4.00",
+      "output": "20.00",
+      "cached_input": "0.20",
+      "source_ids": [
+        "g-carbon-price",
+        "g-carbon-model"
+      ],
+      "note": "Paid Gemini Developer API, standard synchronous requests only. Output rate includes thinking tokens; cached input is implicit cache reads only. No free tier or explicit caching for this model. Other tiers, long decode, and tool charges are not modeled."
     }
   ],
   "apis": [

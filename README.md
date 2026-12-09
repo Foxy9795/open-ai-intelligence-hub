@@ -4,6 +4,8 @@ A dated, source-linked catalog and cost calculator for AI infrastructure decisio
 
 **First snapshot (2026-12-08):** 7 models, 11 request-pricing bands, 3 API references, 2 benchmark suites, 2 open-source tools, and 13 primary sources. Benchmark entries are suite metadata, not independently reproduced leaderboard scores. This is a small reviewed reference, not an exhaustive directory or current-price feed.
 
+**Latest reviewed snapshot (2026-12-09):** Adds [Gemini 4 Carbon’s paid standard API rates](https://aistudio.google.com/docs/pricing#gemini-4-carbon) for synchronous requests. See the [dated report and changes](reports/2026-12-09-daily.md). Existing rows retain their original review dates.
+
 ## Try it
 
 Requires Python 3.11+; no runtime dependencies, provider accounts, API keys, or network access for the catalog or estimator.
@@ -12,7 +14,7 @@ Requires Python 3.11+; no runtime dependencies, provider accounts, API keys, or 
     oaih validate
     oaih quote gpt-6.2-sol --input 50000 --cached-input 10000 --output 1000
     oaih export ./exports
-    oaih report daily --as-of 2026-12-08
+    oaih report daily --as-of 2026-12-09
     oaih serve --port 8765
 
 That estimate is **USD 0.091** in the bundled snapshot. It uses 40,000 uncached input, 10,000 cached input, and 1,000 output tokens. Unsupported rates fail explicitly. Always check live rates before making billing decisions.
