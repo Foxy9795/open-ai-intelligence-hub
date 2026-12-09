@@ -149,7 +149,7 @@ def quote(snapshot, model_id, input_tokens, output_tokens, cached_input_tokens=0
 
 def changes(previous, current):
     """Ignore re-verification dates, but report added/removed/field-level changes."""
-    if previous["snapshot_date"] > current["snapshot_date"]:
+    if date.fromisoformat(previous["snapshot_date"]) > date.fromisoformat(current["snapshot_date"]):
         raise ValueError("baseline must not be newer than current snapshot")
     result = []
     for section in SECTIONS:
