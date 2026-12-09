@@ -8,14 +8,21 @@ A dated, source-linked catalog and cost calculator for AI infrastructure decisio
 
 ## Try it
 
-Requires Python 3.11+; no runtime dependencies, provider accounts, API keys, or network access for the catalog or estimator.
+Requires Python 3.11+. The catalog and estimator need no runtime dependencies, provider accounts, API keys, or network access. Cloning needs network access, and pip may download the build tools.
 
+    git clone https://github.com/Foxy9795/open-ai-intelligence-hub.git
+    cd open-ai-intelligence-hub
     python -m pip install .
     oaih validate
     oaih quote gpt-6.2-sol --input 50000 --cached-input 10000 --output 1000
     oaih export ./exports
-    oaih report daily --as-of 2026-12-09
+    oaih report daily
     oaih serve --port 8765
+
+Already have a checkout on an offline machine? Run the CLI from the repository root without installing it. For example:
+
+    python -m open_ai_intelligence_hub.cli validate
+    python -m open_ai_intelligence_hub.cli report daily
 
 That estimate is **USD 0.091** in the bundled snapshot. It uses 40,000 uncached input, 10,000 cached input, and 1,000 output tokens. Unsupported rates fail explicitly. Always check live rates before making billing decisions.
 
