@@ -14,14 +14,14 @@
       "title": "GPT-6.2 Astra model and pricing bands",
       "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
       "kind": "provider model card",
-      "checked": "2026-12-08"
+      "checked": "2026-12-09"
     },
     {
       "id": "oa-sol",
       "title": "GPT-6.2 Sol model and pricing bands",
       "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
       "kind": "provider model card",
-      "checked": "2026-12-08"
+      "checked": "2026-12-09"
     },
     {
       "id": "oa-api",
@@ -215,14 +215,14 @@
       "currency": "USD",
       "unit": "USD_per_1M_tokens",
       "min_input_tokens": 272001,
-      "max_input_tokens": 1050000,
+      "max_input_tokens": 922000,
       "input": "16.00",
       "output": "60.00",
       "cached_input": "0.80",
       "source_ids": [
         "oa-astra"
       ],
-      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request."
+      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request. The provider limits input to 922,000 tokens."
     },
     {
       "id": "gpt-6.2-sol/standard-short",
@@ -248,14 +248,14 @@
       "currency": "USD",
       "unit": "USD_per_1M_tokens",
       "min_input_tokens": 272001,
-      "max_input_tokens": 1050000,
+      "max_input_tokens": 922000,
       "input": "4.00",
       "output": "15.00",
       "cached_input": "0.20",
       "source_ids": [
         "oa-sol"
       ],
-      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request."
+      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request. The provider limits input to 922,000 tokens."
     },
     {
       "id": "claude-fable-5-2/standard",
