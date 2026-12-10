@@ -14,9 +14,18 @@ SECTIONS = ("sources", "models", "rates", "apis", "benchmarks", "tools")
 ONE_MILLION = Decimal(1_000_000)
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate snapshot JSON key: {key!r}")
+        result[key] = value
+    return result
+
+
 def load_snapshot(path: Path | str | None = None):
     item = Path(path) if path is not None else files(__package__).joinpath("data/catalog.json")
-    data = json.loads(item.read_text(encoding="utf-8"))
+    data = json.loads(item.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     validate(data)
     return data
 
@@ -92,8 +101,15 @@ def validate(data):
         for row in data["models"]:
             _required_text(row, "provider")
             _model_limits(row)
+        declared_limits = set()
         bands = {}
         for row in data["rates"]:
+            if "cache_limits" in row:
+                raise ValueError("cache_limits belong to the snapshot, not a rate row")
+            if "requires_cache_limits" in row:
+                if row["requires_cache_limits"] is not True:
+                    raise ValueError("requires_cache_limits must be true when present")
+                declared_limits.add(row["id"])
             if row["model_id"] not in index["models"] or row["unit"] != "USD_per_1M_tokens":
                 raise ValueError("invalid model or rate unit")
             lower = _token_count(row["min_input_tokens"], "min_input_tokens")
@@ -108,6 +124,22 @@ def validate(data):
             for price in ("input", "output", "cached_input"):
                 if _rate(row[price]) is None and price != "cached_input":
                     raise ValueError("input/output price cannot be null")
+        cache_limits = data.get("cache_limits", {})
+        if not isinstance(cache_limits, dict):
+            raise ValueError("cache_limits must be a mapping")
+        fields = ("min_total_input_tokens", "min_uncached_input_tokens")
+        for rate_id, limits in cache_limits.items():
+            rate = index["rates"].get(rate_id)
+            if rate is None or rate["cached_input"] is None:
+                raise ValueError("cache_limits require a rate with cached pricing")
+            if not isinstance(limits, dict) or set(limits) != set(fields):
+                raise ValueError("cache_limits require both token minima")
+            for field in fields:
+                value = _token_count(limits[field], field)
+                if value == 0 or value > rate["max_input_tokens"]:
+                    raise ValueError("cache_limits must be positive and within the rate band maximum")
+        if cache_limits.keys() != declared_limits:
+            raise ValueError("requires_cache_limits and cache_limits must name the same rates")
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError(f"malformed snapshot: {exc}") from exc
 
@@ -139,6 +171,14 @@ def quote(snapshot, model_id, input_tokens, output_tokens, cached_input_tokens=0
     cache_rate = _rate(rate["cached_input"])
     if cached and cache_rate is None:
         raise ValueError("cached-input price unavailable")
+    cache_limits = snapshot.get("cache_limits", {}).get(rate["id"])
+    if cached and cache_limits is not None:
+        total_floor = cache_limits["min_total_input_tokens"]
+        uncached_floor = cache_limits["min_uncached_input_tokens"]
+        if total_in < total_floor:
+            raise ValueError(f"cached-input pricing requires at least {total_floor} total input tokens")
+        if total_in - cached < uncached_floor:
+            raise ValueError(f"cached-input pricing requires at least {uncached_floor} uncached input tokens")
     usd = ((total_in-cached)*_rate(rate["input"]) + out*_rate(rate["output"])
            + cached*(cache_rate or Decimal(0)))/ONE_MILLION
     return {"snapshot_date": snapshot["snapshot_date"], "model_id": model_id, "rate_id": rate["id"],
@@ -147,14 +187,27 @@ def quote(snapshot, model_id, input_tokens, output_tokens, cached_input_tokens=0
             "excludes": ["cache writes/storage", "tool/grounding charges", "taxes", "contracts"]}
 
 
+def _diff_rows(snapshot, section):
+    if section != "rates":
+        return {row["id"]: row for row in snapshot[section]}
+    limits = snapshot.get("cache_limits", {})
+    rows = {}
+    for row in snapshot["rates"]:
+        item = {key: value for key, value in row.items() if key != "requires_cache_limits"}
+        if row["id"] in limits:
+            item["cache_limits"] = limits[row["id"]]
+        rows[row["id"]] = item
+    return rows
+
+
 def changes(previous, current):
     """Ignore re-verification dates, but report added/removed/field-level changes."""
-    if previous["snapshot_date"] > current["snapshot_date"]:
+    if date.fromisoformat(previous["snapshot_date"]) > date.fromisoformat(current["snapshot_date"]):
         raise ValueError("baseline must not be newer than current snapshot")
     result = []
     for section in SECTIONS:
-        old = {r["id"]: r for r in previous[section]}
-        new = {r["id"]: r for r in current[section]}
+        old = _diff_rows(previous, section)
+        new = _diff_rows(current, section)
         for key in sorted(old.keys() | new.keys()):
             before, after = old.get(key), new.get(key)
             if before is None or after is None:
@@ -172,11 +225,12 @@ def csv_text(snapshot, section):
     if section not in SECTIONS:
         raise ValueError(f"unknown table: {section}")
     items = snapshot[section]
-    fieldnames = ["id"] + sorted({field for row in items for field in row} - {"id"})
+    hidden = {"requires_cache_limits"} if section == "rates" else set()
+    fieldnames = ["id"] + sorted({field for row in items for field in row} - {"id"} - hidden)
     out = StringIO(newline="")
     writer = csv.DictWriter(out, fieldnames=fieldnames, lineterminator="\n")
     writer.writeheader()
     for row in items:
         writer.writerow({k:json.dumps(v,separators=(",",":")) if isinstance(v,(list,dict)) else v
-                         for k,v in row.items()})
+                         for k,v in row.items() if k not in hidden})
     return out.getvalue()

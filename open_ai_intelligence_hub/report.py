@@ -3,6 +3,13 @@ from datetime import date
 from .catalog import SECTIONS, changes
 
 
+def _cache_summary(limits):
+    if limits is None:
+        return "not recorded"
+    return (f"{limits['min_total_input_tokens']:,} total / "
+            f"{limits['min_uncached_input_tokens']:,} uncached input tokens")
+
+
 def research_markdown(current, period, as_of, previous=None):
     day = date.fromisoformat(as_of)
     if day < date.fromisoformat(current["snapshot_date"]):
@@ -20,8 +27,22 @@ def research_markdown(current, period, as_of, previous=None):
     else:
         delta = changes(previous,current)
         lines.append(f"Compared with approved snapshot **{previous['snapshot_date']}**.")
-        lines.extend(f"- {d['kind'].title()} `{d['section']}/{d['id']}`" +
-                     (": " + ", ".join(d["fields"]) if "fields" in d else "") for d in delta)
+        for d in delta:
+            lines.append(f"- {d['kind'].title()} `{d['section']}/{d['id']}`" +
+                         (": " + ", ".join(d["fields"]) if "fields" in d else ""))
+            if d["section"] != "rates":
+                continue
+            if "fields" in d:
+                policy = d["fields"].get("cache_limits")
+                if policy is None:
+                    continue
+                before, after = policy["before"], policy["after"]
+            else:
+                before = (d["before"] or {}).get("cache_limits")
+                after = (d["after"] or {}).get("cache_limits")
+                if before is None and after is None:
+                    continue
+            lines.append(f"  - Cache limits: {_cache_summary(before)} -> {_cache_summary(after)}.")
         if not delta:
             lines.append("No catalog changes between the two supplied snapshots. No claim about unreviewed upstream changes.")
     lines += ["","## Source review",""]

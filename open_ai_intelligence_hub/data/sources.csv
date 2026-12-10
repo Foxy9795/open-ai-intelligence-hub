@@ -1,7 +1,7 @@
 id,checked,kind,title,url
 oa-price,2026-12-08,provider pricing,OpenAI API pricing,https://developers.openai.com/api/docs/pricing
-oa-astra,2026-12-08,provider model card,GPT-6.2 Astra model and pricing bands,https://developers.openai.com/api/docs/models/gpt-6.2-astra
-oa-sol,2026-12-08,provider model card,GPT-6.2 Sol model and pricing bands,https://developers.openai.com/api/docs/models/gpt-6.2-sol
+oa-astra,2026-12-09,provider model card,GPT-6.2 Astra model and pricing bands,https://developers.openai.com/api/docs/models/gpt-6.2-astra
+oa-sol,2026-12-09,provider model card,GPT-6.2 Sol model and pricing bands,https://developers.openai.com/api/docs/models/gpt-6.2-sol
 oa-api,2026-12-08,API reference,OpenAI Responses API,https://developers.openai.com/api/reference/resources/responses/methods/create
 abc-price,2026-12-08,provider pricing,Claude pricing,https://platform.claude.com/docs/en/about-claude/pricing
 abc-model,2026-12-08,provider model card,Claude models overview,https://platform.claude.com/docs/en/models/overview
@@ -14,3 +14,5 @@ harness,2026-12-08,upstream source,EleutherAI evaluation harness,https://github.
 mini-swe,2026-12-08,upstream source,mini-SWE-agent upstream,https://github.com/SWE-agent/mini-swe-agent
 g-carbon-price,2026-12-09,provider pricing,Gemini Developer API pricing: Gemini 4 Carbon,https://aistudio.google.com/docs/pricing#gemini-4-carbon
 g-carbon-model,2026-12-09,provider model card,Gemini 4 Carbon model details,https://aistudio.google.com/docs/models/gemini-4-carbon
+g-carbon-generate-content-cache,2026-12-10,provider caching documentation,Gemini GenerateContent implicit cache limits,https://aistudio.google.com/docs/caching?generate-content=true#implicit-caching
+g-carbon-interactions-cache,2026-12-10,provider caching documentation,Gemini Interactions implicit cache limits,https://aistudio.google.com/docs/caching#limitations

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot_date": "2026-12-09",
+  "snapshot_date": "2026-12-10",
   "sources": [
     {
       "id": "oa-price",
@@ -14,14 +14,14 @@
       "title": "GPT-6.2 Astra model and pricing bands",
       "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
       "kind": "provider model card",
-      "checked": "2026-12-08"
+      "checked": "2026-12-09"
     },
     {
       "id": "oa-sol",
       "title": "GPT-6.2 Sol model and pricing bands",
       "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
       "kind": "provider model card",
-      "checked": "2026-12-08"
+      "checked": "2026-12-09"
     },
     {
       "id": "oa-api",
@@ -106,6 +106,20 @@
       "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
       "kind": "provider model card",
       "checked": "2026-12-09"
+    },
+    {
+      "id": "g-carbon-generate-content-cache",
+      "title": "Gemini GenerateContent implicit cache limits",
+      "url": "https://aistudio.google.com/docs/caching?generate-content=true#implicit-caching",
+      "kind": "provider caching documentation",
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "g-carbon-interactions-cache",
+      "title": "Gemini Interactions implicit cache limits",
+      "url": "https://aistudio.google.com/docs/caching#limitations",
+      "kind": "provider caching documentation",
+      "checked": "2026-12-10"
     }
   ],
   "models": [
@@ -215,14 +229,14 @@
       "currency": "USD",
       "unit": "USD_per_1M_tokens",
       "min_input_tokens": 272001,
-      "max_input_tokens": 1050000,
+      "max_input_tokens": 922000,
       "input": "16.00",
       "output": "60.00",
       "cached_input": "0.80",
       "source_ids": [
         "oa-astra"
       ],
-      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request."
+      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request. The provider limits input to 922,000 tokens."
     },
     {
       "id": "gpt-6.2-sol/standard-short",
@@ -248,14 +262,14 @@
       "currency": "USD",
       "unit": "USD_per_1M_tokens",
       "min_input_tokens": 272001,
-      "max_input_tokens": 1050000,
+      "max_input_tokens": 922000,
       "input": "4.00",
       "output": "15.00",
       "cached_input": "0.20",
       "source_ids": [
         "oa-sol"
       ],
-      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request."
+      "note": "Long rates calculated from documented standard-rate multipliers and apply to the entire request. The provider limits input to 922,000 tokens."
     },
     {
       "id": "claude-fable-5-2/standard",
@@ -389,9 +403,12 @@
       "cached_input": "0.20",
       "source_ids": [
         "g-carbon-price",
-        "g-carbon-model"
+        "g-carbon-model",
+        "g-carbon-generate-content-cache",
+        "g-carbon-interactions-cache"
       ],
-      "note": "Paid Gemini Developer API, standard synchronous requests only. Output rate includes thinking tokens; cached input is implicit cache reads only. No free tier or explicit caching for this model. Other tiers, long decode, and tool charges are not modeled."
+      "note": "Paid Gemini Developer API, standard synchronous requests only. Output rate includes thinking tokens; cached input is implicit cache reads only. No free tier or explicit caching for this model. Other tiers, long decode, and tool charges are not modeled. Implicit-cache estimates require at least 4096 total input tokens and 2050 uncached input tokens. These figures do not predict a cache hit.",
+      "requires_cache_limits": true
     }
   ],
   "apis": [
@@ -465,5 +482,11 @@
         "mini-swe"
       ]
     }
-  ]
+  ],
+  "cache_limits": {
+    "gemini-4-carbon/standard": {
+      "min_total_input_tokens": 4096,
+      "min_uncached_input_tokens": 2050
+    }
+  }
 }
