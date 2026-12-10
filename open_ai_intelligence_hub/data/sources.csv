@@ -14,3 +14,5 @@ harness,2026-12-08,upstream source,EleutherAI evaluation harness,https://github.
 mini-swe,2026-12-08,upstream source,mini-SWE-agent upstream,https://github.com/SWE-agent/mini-swe-agent
 g-carbon-price,2026-12-09,provider pricing,Gemini Developer API pricing: Gemini 4 Carbon,https://aistudio.google.com/docs/pricing#gemini-4-carbon
 g-carbon-model,2026-12-09,provider model card,Gemini 4 Carbon model details,https://aistudio.google.com/docs/models/gemini-4-carbon
+g-carbon-generate-content-cache,2026-12-10,provider caching documentation,Gemini GenerateContent implicit cache limits,https://aistudio.google.com/docs/caching?generate-content=true#implicit-caching
+g-carbon-interactions-cache,2026-12-10,provider caching documentation,Gemini Interactions implicit cache limits,https://aistudio.google.com/docs/caching#limitations

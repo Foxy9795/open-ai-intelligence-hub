@@ -1,5 +1,5 @@
 import copy
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import subprocess
@@ -39,6 +39,84 @@ class CatalogTest(unittest.TestCase):
             with self.subTest(tier=tier):
                 with self.assertRaisesRegex(ValueError, "no verified rate"):
                     quote(self.data, model, 100, 1, tier=tier)
+
+    def test_carbon_cache_quote_checks_necessary_input_bounds(self):
+        model = "gemini-4-carbon"
+        for total, cached, message in ((4_095, 4_095, "4096 total"),
+                                       (4_096, 4_096, "2050 uncached"),
+                                       (10_000, 7_951, "2050 uncached")):
+            with self.subTest(total=total, cached=cached):
+                with self.assertRaisesRegex(ValueError, message):
+                    quote(self.data, model, total, 0, cached)
+        for total, cached, estimate in ((4_095, 0, "0.01638"),
+                                        (4_096, 0, "0.016384"),
+                                        (10_000, 7_950, "0.00979"),
+                                        (10_000, 7_949, "0.0097938")):
+            with self.subTest(total=total, cached=cached):
+                self.assertEqual(quote(self.data, model, total, 0, cached)["estimated_usd"], estimate)
+        self.assertEqual(quote(self.data, "gpt-6.2-sol", 2_048, 0, 1_024)["estimated_usd"], "0.0021504")
+
+    def test_cache_limits_appear_in_policy_only_diffs_and_reports(self):
+        rate_id = "gemini-4-carbon/standard"
+        with_policy = copy.deepcopy(self.data)
+        before = copy.deepcopy(with_policy)
+        del before["cache_limits"]
+        next(row for row in before["rates"] if row["id"] == rate_id).pop("requires_cache_limits")
+        after = copy.deepcopy(with_policy)
+        after["cache_limits"][rate_id]["min_uncached_input_tokens"] = 2_051
+        for old, new, text in (
+            (before, with_policy, "not recorded -> 4,096 total / 2,050 uncached"),
+            (with_policy, after, "2,050 uncached input tokens -> 4,096 total / 2,051 uncached"),
+            (after, before, "2,051 uncached input tokens -> not recorded"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(changes(old, new), [{
+                    "section": "rates", "id": rate_id, "kind": "changed",
+                    "fields": {"cache_limits": {
+                        "before": old.get("cache_limits", {}).get(rate_id),
+                        "after": new.get("cache_limits", {}).get(rate_id),
+                    }},
+                }])
+                self.assertIn(text, research_markdown(new, "daily", new["snapshot_date"], old))
+        self.assertEqual(changes(with_policy, copy.deepcopy(with_policy)), [])
+        self.assertIn("No catalog changes", research_markdown(with_policy, "daily",
+                      with_policy["snapshot_date"], copy.deepcopy(with_policy)))
+
+    def test_duplicate_snapshot_json_keys_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "duplicate.json"
+            original = json.dumps(self.data)
+            payloads = (
+                original[:-1] + ', "cache_limits": {}}',
+                original.replace('"min_uncached_input_tokens": 2050',
+                                 '"min_uncached_input_tokens": 2050, "min_uncached_input_tokens": 1'),
+            )
+            for payload in payloads:
+                self.assertNotEqual(payload, original)
+                path.write_text(payload, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "duplicate snapshot JSON key"):
+                    load_snapshot(path)
+            path.write_text(original, encoding="utf-8")
+            self.assertEqual(load_snapshot(path), self.data)
+
+    def test_cache_limits_require_exact_bidirectional_declaration(self):
+        for action in ("drop-mapping", "drop-marker", "false-marker", "numeric-marker"):
+            with self.subTest(action=action):
+                malformed = copy.deepcopy(self.data)
+                rate = next(row for row in malformed["rates"] if row["id"] == "gemini-4-carbon/standard")
+                if action == "drop-mapping":
+                    del malformed["cache_limits"]
+                elif action == "drop-marker":
+                    del rate["requires_cache_limits"]
+                else:
+                    rate["requires_cache_limits"] = False if action == "false-marker" else 1
+                with self.assertRaisesRegex(ValueError, "requires_cache_limits"):
+                    validate(malformed)
+        retired = copy.deepcopy(self.data)
+        retired["rates"][-1].pop("requires_cache_limits")
+        del retired["cache_limits"]
+        validate(retired)
+        self.assertNotIn("requires_cache_limits", csv_text(self.data, "rates"))
 
     def test_packaged_csv_matches_validated_catalog(self):
         from open_ai_intelligence_hub.catalog import SECTIONS
@@ -141,8 +219,9 @@ class CatalogTest(unittest.TestCase):
 
     def test_diff_not_recheck(self):
         d=copy.deepcopy(self.data)
-        d["snapshot_date"]="2026-12-09"
-        d["sources"][0]["checked"]="2026-12-09"
+        following_day = (date.fromisoformat(self.data["snapshot_date"]) + timedelta(days=1)).isoformat()
+        d["snapshot_date"] = following_day
+        d["sources"][0]["checked"] = following_day
         self.assertEqual(changes(self.data,d),[])
         d["rates"][0]["input"]="9.00"
         change=changes(self.data,d)[0]

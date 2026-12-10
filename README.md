@@ -4,7 +4,9 @@ A dated, source-linked catalog and cost calculator for AI infrastructure decisio
 
 **First snapshot (2026-12-08):** 7 models, 11 request-pricing bands, 3 API references, 2 benchmark suites, 2 open-source tools, and 13 primary sources. Benchmark entries are suite metadata, not independently reproduced leaderboard scores. This is a small reviewed reference, not an exhaustive directory or current-price feed.
 
-**Latest reviewed snapshot (2026-12-09):** Adds [Gemini 4 Carbon’s paid standard API rates](https://aistudio.google.com/docs/pricing#gemini-4-carbon) for synchronous requests. See the [dated report and changes](reports/2026-12-09-daily.md). Existing rows retain their original review dates.
+**Reviewed snapshot (2026-12-09):** Adds [Gemini 4 Carbon’s paid standard API rates](https://aistudio.google.com/docs/pricing#gemini-4-carbon) for synchronous requests. See the [dated report and changes](reports/2026-12-09-daily.md). Existing rows retain their original review dates.
+
+**Latest reviewed snapshot (2026-12-10):** For Gemini 4 Carbon cached estimates, require at least 4,096 total input tokens and 2,050 input tokens billed at the uncached rate, as documented for [GenerateContent](https://aistudio.google.com/docs/caching?generate-content=true#implicit-caching) and [Interactions](https://aistudio.google.com/docs/caching#limitations). These are necessary checks, not a cache-hit or shared-prefix prediction. For usage-based estimates, supply the provider’s reported cached count together with the corresponding total billable input, not a hoped-for cache hit. Uncached estimates work as before. The JSON catalog carries machine-readable limits; CSV columns are unchanged, with the rules in the rate note. A rate with requires_cache_limits: true in JSON must have the corresponding cache_limits policy, and vice versa. CSV-only exports are descriptive; keep the exported catalog.json for reproducible quotes. The JSON diff reports a rate's policy changes in the optional cache_limits field inside its usual before/after values.
 
 ## Try it
 
@@ -14,7 +16,7 @@ Requires Python 3.11+; no runtime dependencies, provider accounts, API keys, or 
     oaih validate
     oaih quote gpt-6.2-sol --input 50000 --cached-input 10000 --output 1000
     oaih export ./exports
-    oaih report daily --as-of 2026-12-09
+    oaih report daily --as-of 2026-12-10
     oaih serve --port 8765
 
 That estimate is **USD 0.091** in the bundled snapshot. It uses 40,000 uncached input, 10,000 cached input, and 1,000 output tokens. Unsupported rates fail explicitly. Always check live rates before making billing decisions.
