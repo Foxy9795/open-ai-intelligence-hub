@@ -127,17 +127,28 @@ def validate(data):
         cache_limits = data.get("cache_limits", {})
         if not isinstance(cache_limits, dict):
             raise ValueError("cache_limits must be a mapping")
-        fields = ("min_total_input_tokens", "min_uncached_input_tokens")
+        total_field, uncached_field = "min_total_input_tokens", "min_uncached_input_tokens"
+        cached_field = "min_cached_input_tokens"
         for rate_id, limits in cache_limits.items():
             rate = index["rates"].get(rate_id)
             if rate is None or rate["cached_input"] is None:
                 raise ValueError("cache_limits require a rate with cached pricing")
-            if not isinstance(limits, dict) or set(limits) != set(fields):
-                raise ValueError("cache_limits require both token minima")
+            if not isinstance(limits, dict):
+                raise ValueError("cache_limits must be a policy mapping")
+            if "policy" in limits:
+                if limits["policy"] != "cached-prefix":
+                    raise ValueError("unknown cache_limits policy")
+                if set(limits) != {"policy", cached_field}:
+                    raise ValueError("cached-prefix policy requires only a cached minimum")
+                fields = (cached_field,)
+            else:
+                if set(limits) != {total_field, uncached_field}:
+                    raise ValueError("cache_limits require both total and uncached token minima")
+                fields = (total_field, uncached_field)
             for field in fields:
                 value = _token_count(limits[field], field)
-                if value == 0 or value > rate["max_input_tokens"]:
-                    raise ValueError("cache_limits must be positive and within the rate band maximum")
+                if not 0 < value <= rate["max_input_tokens"]:
+                    raise ValueError(f"cache_limits {field} must be positive and within the rate band maximum")
         if cache_limits.keys() != declared_limits:
             raise ValueError("requires_cache_limits and cache_limits must name the same rates")
     except (KeyError, TypeError, AttributeError) as exc:
@@ -173,12 +184,17 @@ def quote(snapshot, model_id, input_tokens, output_tokens, cached_input_tokens=0
         raise ValueError("cached-input price unavailable")
     cache_limits = snapshot.get("cache_limits", {}).get(rate["id"])
     if cached and cache_limits is not None:
-        total_floor = cache_limits["min_total_input_tokens"]
-        uncached_floor = cache_limits["min_uncached_input_tokens"]
-        if total_in < total_floor:
-            raise ValueError(f"cached-input pricing requires at least {total_floor} total input tokens")
-        if total_in - cached < uncached_floor:
-            raise ValueError(f"cached-input pricing requires at least {uncached_floor} uncached input tokens")
+        if cache_limits.get("policy") == "cached-prefix":
+            cached_floor = cache_limits["min_cached_input_tokens"]
+            if cached < cached_floor:
+                raise ValueError(f"cached-input pricing requires at least {cached_floor} cached input tokens")
+        else:
+            total_floor = cache_limits["min_total_input_tokens"]
+            uncached_floor = cache_limits["min_uncached_input_tokens"]
+            if total_in < total_floor:
+                raise ValueError(f"cached-input pricing requires at least {total_floor} total input tokens")
+            if total_in - cached < uncached_floor:
+                raise ValueError(f"cached-input pricing requires at least {uncached_floor} uncached input tokens")
     usd = ((total_in-cached)*_rate(rate["input"]) + out*_rate(rate["output"])
            + cached*(cache_rate or Decimal(0)))/ONE_MILLION
     return {"snapshot_date": snapshot["snapshot_date"], "model_id": model_id, "rate_id": rate["id"],

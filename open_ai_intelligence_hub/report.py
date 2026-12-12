@@ -6,6 +6,8 @@ from .catalog import SECTIONS, changes
 def _cache_summary(limits):
     if limits is None:
         return "not recorded"
+    if limits.get("policy") == "cached-prefix":
+        return f"{limits['min_cached_input_tokens']:,} cached input tokens"
     return (f"{limits['min_total_input_tokens']:,} total / "
             f"{limits['min_uncached_input_tokens']:,} uncached input tokens")
 

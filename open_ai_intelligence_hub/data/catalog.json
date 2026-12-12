@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "snapshot_date": "2026-12-10",
+  "snapshot_date": "2026-12-12",
   "sources": [
     {
       "id": "oa-price",
@@ -120,6 +120,13 @@
       "url": "https://aistudio.google.com/docs/caching#limitations",
       "kind": "provider caching documentation",
       "checked": "2026-12-10"
+    },
+    {
+      "id": "abc-haiku-cache",
+      "title": "Claude API prompt caching: Haiku 5.5 minimum",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations",
+      "kind": "provider caching documentation",
+      "checked": "2026-12-12"
     }
   ],
   "models": [
@@ -335,9 +342,11 @@
       "cached_input": "0.01",
       "source_ids": [
         "abc-price",
-        "abc-model"
+        "abc-model",
+        "abc-haiku-cache"
       ],
-      "note": ""
+      "note": "Standard Claude API cache-read estimates require at least 512 cached input tokens. This necessary bound does not predict a cache hit.",
+      "requires_cache_limits": true
     },
     {
       "id": "claude-haiku-5-5/standard-long",
@@ -352,9 +361,11 @@
       "cached_input": "0.05",
       "source_ids": [
         "abc-price",
-        "abc-model"
+        "abc-model",
+        "abc-haiku-cache"
       ],
-      "note": ""
+      "note": "Standard Claude API cache-read estimates require at least 512 cached input tokens. This necessary bound does not predict a cache hit.",
+      "requires_cache_limits": true
     },
     {
       "id": "gemini-3.1-pro-preview/standard-short",
@@ -487,6 +498,14 @@
     "gemini-4-carbon/standard": {
       "min_total_input_tokens": 4096,
       "min_uncached_input_tokens": 2050
+    },
+    "claude-haiku-5-5/standard-short": {
+      "policy": "cached-prefix",
+      "min_cached_input_tokens": 512
+    },
+    "claude-haiku-5-5/standard-long": {
+      "policy": "cached-prefix",
+      "min_cached_input_tokens": 512
     }
   }
 }

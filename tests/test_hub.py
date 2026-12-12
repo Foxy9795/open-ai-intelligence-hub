@@ -56,11 +56,58 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual(quote(self.data, model, total, 0, cached)["estimated_usd"], estimate)
         self.assertEqual(quote(self.data, "gpt-6.2-sol", 2_048, 0, 1_024)["estimated_usd"], "0.0021504")
 
+    def test_haiku_cached_quote_respects_prefix_floor_and_rate_band(self):
+        model = "claude-haiku-5-5"
+        source = "https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations"
+        for total, cached in ((1, 1), (511, 511), (512, 1), (100_001, 511)):
+            with self.subTest(total=total, cached=cached):
+                with self.assertRaisesRegex(ValueError, "512 cached"):
+                    quote(self.data, model, total, 0, cached)
+        for total, cached, band, estimate in (
+            (1, 0, "short", "0.0000001"),
+            (511, 0, "short", "0.0000511"),
+            (512, 512, "short", "0.00000512"),
+            (513, 512, "short", "0.00000522"),
+            (100_000, 512, "short", "0.00995392"),
+            (100_001, 512, "long", "0.0497701"),
+        ):
+            with self.subTest(total=total, cached=cached):
+                result = quote(self.data, model, total, 0, cached)
+                self.assertEqual(result["rate_id"], f"{model}/standard-{band}")
+                self.assertEqual(result["estimated_usd"], estimate)
+                self.assertIn(source, result["sources"])
+
+    def test_cached_prefix_policy_keeps_legacy_validation_strict(self):
+        haiku = "claude-haiku-5-5/standard-short"
+        carbon = "gemini-4-carbon/standard"
+        malformed = (
+            (haiku, {"policy": "typo"}, "unknown cache_limits policy"),
+            (haiku, {"policy": None}, "unknown cache_limits policy"),
+            (haiku, {"min_uncached_input_tokens": 0}, "requires only a cached minimum"),
+            (haiku, {"min_total_input_tokens": 512}, "requires only a cached minimum"),
+            (haiku, {"min_cached_input_tokens": False}, "nonnegative integer"),
+            (haiku, {"min_cached_input_tokens": 0}, "min_cached_input_tokens must be positive"),
+            (haiku, {"min_cached_input_tokens": 100_001}, "rate band maximum"),
+            (carbon, {"min_uncached_input_tokens": 0}, "min_uncached_input_tokens must be positive"),
+        )
+        for rate_id, edits, message in malformed:
+            with self.subTest(rate_id=rate_id, edits=edits):
+                data = copy.deepcopy(self.data)
+                data["cache_limits"][rate_id].update(edits)
+                with self.assertRaisesRegex(ValueError, message):
+                    validate(data)
+        validate(self.data)
+        before = copy.deepcopy(self.data)
+        del before["cache_limits"][haiku]
+        next(row for row in before["rates"] if row["id"] == haiku).pop("requires_cache_limits")
+        self.assertIn("not recorded -> 512 cached input tokens",
+                      research_markdown(self.data, "daily", self.data["snapshot_date"], before))
+
     def test_cache_limits_appear_in_policy_only_diffs_and_reports(self):
         rate_id = "gemini-4-carbon/standard"
         with_policy = copy.deepcopy(self.data)
         before = copy.deepcopy(with_policy)
-        del before["cache_limits"]
+        del before["cache_limits"][rate_id]
         next(row for row in before["rates"] if row["id"] == rate_id).pop("requires_cache_limits")
         after = copy.deepcopy(with_policy)
         after["cache_limits"][rate_id]["min_uncached_input_tokens"] = 2_051
@@ -113,8 +160,9 @@ class CatalogTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "requires_cache_limits"):
                     validate(malformed)
         retired = copy.deepcopy(self.data)
-        retired["rates"][-1].pop("requires_cache_limits")
-        del retired["cache_limits"]
+        rate_id = "gemini-4-carbon/standard"
+        next(row for row in retired["rates"] if row["id"] == rate_id).pop("requires_cache_limits")
+        del retired["cache_limits"][rate_id]
         validate(retired)
         self.assertNotIn("requires_cache_limits", csv_text(self.data, "rates"))
 
