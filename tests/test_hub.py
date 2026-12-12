@@ -77,6 +77,19 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual(result["estimated_usd"], estimate)
                 self.assertIn(source, result["sources"])
 
+    def test_sonnet_cached_quote_respects_documented_prefix_floor(self):
+        model = "claude-sonnet-5-5"
+        with self.assertRaisesRegex(ValueError, "512 cached"):
+            quote(self.data, model, 50_000, 1_000, 511)
+        result = quote(self.data, model, 50_000, 1_000, 512)
+        self.assertEqual(result["rate_id"], f"{model}/standard")
+        self.assertEqual(result["estimated_usd"], "0.1090272")
+        self.assertIn(
+            "https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations",
+            result["sources"],
+        )
+        self.assertEqual(quote(self.data, model, 50_000, 1_000)["estimated_usd"], "0.11")
+
     def test_cached_prefix_policy_keeps_legacy_validation_strict(self):
         haiku = "claude-haiku-5-5/standard-short"
         carbon = "gemini-4-carbon/standard"

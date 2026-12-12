@@ -17,3 +17,4 @@ g-carbon-model,2026-12-09,provider model card,Gemini 4 Carbon model details,http
 g-carbon-generate-content-cache,2026-12-10,provider caching documentation,Gemini GenerateContent implicit cache limits,https://aistudio.google.com/docs/caching?generate-content=true#implicit-caching
 g-carbon-interactions-cache,2026-12-10,provider caching documentation,Gemini Interactions implicit cache limits,https://aistudio.google.com/docs/caching#limitations
 abc-haiku-cache,2026-12-12,provider caching documentation,Claude API prompt caching: Haiku 5.5 minimum,https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
+abc-sonnet-cache,2026-12-12,provider caching documentation,Claude API prompt caching: Sonnet 5.5 minimum,https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
